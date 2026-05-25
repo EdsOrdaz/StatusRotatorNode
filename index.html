@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Status Rotator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a0b2e 0%, #4a1c5e 50%, #1f0d3d 100%);
+            color: white;
+            height: 100vh;
+            overflow: hidden; 
+            display: flex;
+            flex-direction: column;
+        }
+
+        .titlebar {
+            height: 30px;
+            width: 100%;
+            background: rgba(0,0,0,0.3);
+            -webkit-app-region: drag;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .title-text {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            font-weight: bold;
+            padding-left: 15px;
+            letter-spacing: 1px;
+        }
+
+        .close-btn {
+            -webkit-app-region: no-drag;
+            padding: 5px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #aaa;
+            transition: 0.2s;
+            height: 100%;
+            display: flex;
+            align-items: center;
+        }
+        .close-btn:hover { background: #ff4444; color: white; }
+
+        .container {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 30px); 
+        }
+
+        #login-view {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+        }
+
+        .btn-discord {
+            background-color: #5865F2;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-discord:hover { background-color: #4752C4; }
+
+        .btn-discord:disabled {
+            background-color: #555 !important;
+            color: #aaa;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .link-ayuda {
+            color: #00a2ff;
+            font-size: 13px;
+            text-decoration: underline;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: 0.2s;
+        }
+        .link-ayuda:hover { color: #0066ff; }
+
+        #dashboard-view {
+            display: none; 
+            flex-direction: column;
+            gap: 15px;
+            height: 100%;
+        }
+
+        .discord-info {
+            flex-shrink: 0; 
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: url('https://cdn.discordapp.com/embed/avatars/0.png') center/cover;
+        }
+        
+        .user-details {
+            flex: 1; 
+        }
+        .user-details h3 { margin-bottom: 5px; }
+        .user-details p { font-size: 14px; color: #aaa; }
+
+        .btn-logout {
+            background: rgba(255, 68, 68, 0.15);
+            border: 1px solid #ff4444;
+            color: #ff4444;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-logout:hover {
+            background: #ff4444;
+            color: white;
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 15px;
+            flex-shrink: 0;
+        }
+
+        .btn-nuevo {
+            flex: 2;
+            background: rgba(0, 162, 255, 0.8);
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-nuevo:hover { background: rgba(0, 162, 255, 1); }
+
+        .select-minutos {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.4);
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            outline: none;
+            cursor: pointer;
+        }
+        .select-minutos option { color: black; }
+
+        #status-container {
+            background: rgba(0, 0, 0, 0.15); 
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex-grow: 1; 
+            min-height: 0; 
+            overflow-y: auto; 
+        }
+
+        #status-container::-webkit-scrollbar { width: 8px; }
+        #status-container::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.1); border-radius: 4px; }
+        #status-container::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 4px; }
+        #status-container::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.4); }
+
+        .status-row {
+            display: flex;
+            flex-direction: row; 
+            align-items: stretch; 
+            gap: 10px;
+            width: 100%;
+        }
+
+        .status-input {
+            flex: 1; 
+            padding: 12px;
+            border-radius: 5px;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            outline: none;
+        }
+        .status-input::placeholder { color: #888; }
+
+        .btn-delete {
+            width: 42px; 
+            background: rgba(255, 68, 68, 0.15); 
+            color: #ff4444;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center; 
+            flex-shrink: 0; 
+        }
+        .btn-delete:hover { background: #ff4444; color: white; }
+
+        .btn-ejecutar {
+            flex-shrink: 0;
+            background-color: #0066ff; 
+            border: none; 
+            color: white; 
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 102, 255, 0.3); 
+        }
+        .btn-ejecutar:hover { background-color: #005ce6; }
+
+        .footer-text {
+            text-align: center;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.3);
+            letter-spacing: 1px;
+            margin-top: -5px; 
+            flex-shrink: 0;
+        }
+
+        .btn-emoji {
+            width: 42px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .btn-emoji:hover { background: rgba(255, 255, 255, 0.2); }
+
+        .emoji-popover {
+            position: absolute;
+            background: #1f0d3d;
+            border: 1px solid #4a1c5e;
+            border-radius: 8px;
+            width: 380px;
+            height: 320px; 
+            display: flex;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+            z-index: 1000;
+            overflow: hidden;
+            opacity: 1;
+            transition: opacity 0.2s;
+        }
+        .emoji-popover.hidden {
+            display: none;
+            opacity: 0;
+        }
+
+        .emoji-sidebar {
+            width: 55px;
+            background: rgba(0,0,0,0.4);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 0;
+            gap: 10px;
+        }
+        .emoji-sidebar::-webkit-scrollbar { display: none; } 
+        
+        .guild-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            cursor: pointer;
+            object-fit: cover;
+            transition: 0.2s;
+        }
+        .guild-icon:hover { transform: scale(1.1); border-radius: 30%; }
+
+        .emoji-content {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            display: flex;
+            align-content: flex-start;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .emoji-content::-webkit-scrollbar { width: 6px; }
+        .emoji-content::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 4px; }
+
+        .emoji-img {
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            transition: 0.1s;
+            border-radius: 4px;
+        }
+        .emoji-img:hover { transform: scale(1.2); background: rgba(255, 255, 255, 0.1); }
+        .emoji-item { font-size: 26px; cursor: pointer; padding: 2px; user-select: none; transition: 0.1s; }
+        .emoji-item:hover { transform: scale(1.2); }
+
+        .timer-display {
+            display: none; 
+            text-align: center;
+            font-size: 13px;
+            color: #00ff2a; 
+            font-weight: bold;
+            margin-top: -5px;
+            flex-shrink: 0;
+            letter-spacing: 0.5px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="titlebar">
+        <div class="title-text">Status Rotator v1.0.0</div>
+        <div style="display: flex; height: 100%; -webkit-app-region: no-drag;">
+            <div class="close-btn" id="minimize-app" style="padding: 5px 15px;">—</div>
+            <div class="close-btn" id="close-app">✕</div>
+        </div>
+    </div>
+
+    <div class="container">
+        
+        <div id="login-view">
+            <h2 style="margin-bottom: 20px;">Status Rotator v1</h2>
+            <input type="password" id="input-token" placeholder="Pega tu Token de Discord aquí..." style="width: 80%; padding: 12px; margin-bottom: 15px; border-radius: 5px; border: none; background: rgba(255, 255, 255, 0.1); color: white; outline: none;">
+            
+            <button class="btn-discord" id="btn-login">Entrar con Token</button>
+            <a id="link-instrucciones" class="link-ayuda">¿Cómo obtener mi token?</a>
+            
+            <p style="font-size: 11px; color: #888; margin-top: 15px;">*Tus datos no se envían a ningún lado, solo se usan localmente.</p>
+        </div>
+
+        <div id="dashboard-view">
+            
+            <div class="discord-info">
+                <div class="avatar"></div>
+                <div class="user-details">
+                    <h3>Perrillos WZ</h3>
+                    <p>#StatusGod</p>
+                </div>
+                <button id="btn-logout" class="btn-logout">Cerrar Sesión</button>
+            </div>
+
+            <div class="controls-row">
+                <button class="btn-nuevo" id="btn-add-status">+ Nuevo Estatus</button>
+                <select class="select-minutos" id="minutos-select">
+                    <option value="5">5 Minutos</option>
+                    <option value="10">10 Minutos</option>
+                    <option value="30">30 Minutos</option>
+                    <option value="60">1 Hora</option>
+                </select>
+            </div>
+
+            <div id="status-container">
+                <p style="font-size: 12px; color: #888; text-align: center; margin-top: 20px;" id="empty-msg">No hay estatus. Agrega uno.</p>
+            </div>
+
+            <button class="btn-ejecutar" id="btn-execute">EJECUTAR STATUS ROTATOR</button>
+            
+            <p class="timer-display" id="timer-display">Siguiente cambio en: <span id="time-left">00:00</span></p>
+
+            <p class="footer-text">Powered by PWZ</p>
+            
+        </div>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>

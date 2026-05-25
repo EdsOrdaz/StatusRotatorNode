@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Instrucciones</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            background: linear-gradient(135deg, #1a0b2e 0%, #4a1c5e 50%, #1f0d3d 100%);
+            color: white; height: 100vh; overflow: hidden; display: flex; flex-direction: column;
+        }
+        .titlebar {
+            height: 30px; width: 100%; background: rgba(0,0,0,0.3); -webkit-app-region: drag;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .title-text { font-size: 12px; color: rgba(255, 255, 255, 0.6); font-weight: bold; padding-left: 15px; letter-spacing: 1px; }
+        .close-btn { -webkit-app-region: no-drag; padding: 5px 15px; cursor: pointer; font-weight: bold; color: #aaa; transition: 0.2s; height: 100%; display: flex; align-items: center; }
+        .close-btn:hover { background: #ff4444; color: white; }
+        
+        .content {
+            padding: 30px; overflow-y: auto; flex: 1;
+        }
+        .content::-webkit-scrollbar { width: 8px; }
+        .content::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.1); }
+        .content::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 4px; }
+        
+        h2 { color: #00a2ff; margin-bottom: 20px; text-align: center; }
+        ol { margin-left: 20px; line-height: 1.8; color: #ddd; font-size: 15px; }
+        li { margin-bottom: 25px; } 
+        
+        .img-container { text-align: center; margin-top: 10px; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px; }
+        img { max-width: 100%; border-radius: 5px; border: 1px solid rgba(255,255,255,0.1); }
+        
+        .code-box {
+            position: relative;
+            background: #1e1e1e; 
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+        
+        pre {
+            white-space: pre-wrap;
+            word-break: break-all;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 13px;
+            color: #d4d4d4;
+        }
+        
+        .js-keyword { color: #569cd6; font-weight: bold; }
+        .js-string { color: #ce9178; }
+        .js-symbol { color: #ffd700; }
+
+        .btn-copy {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #0066ff;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-copy:hover { background: #005ce6; }
+        .btn-copy.success { background: #00ff2a; color: black; }
+        
+    </style>
+</head>
+<body>
+
+    <div class="titlebar">
+        <div class="title-text">Guía: Obtener Token (Método Consola)</div>
+        <div class="close-btn" id="close-inst">✕</div>
+    </div>
+
+    <div class="content">
+        <h2>¿Cómo saco mi token de Discord?</h2>
+        
+        <ol>
+            <li>Abre Discord en tu navegador e inicia sesión.</li>
+            
+            <li>Presiona <b>F12</b> para abrir las herramientas de desarrollador.</li>
+            
+            <li>Ve a la pestaña <b>Console</b> (Consola).
+                <div class="img-container">
+                    <img src="img/01.png" alt="Paso 3: Consola">
+                </div>
+            </li>
+            
+            <li>Copia el siguiente código y pégalo en la consola:
+                <div class="code-box">
+                    <button class="btn-copy" id="btn-copy">Copiar código</button>
+                    <pre id="code-snippet"><span class="js-keyword">window</span>.webpackChunkdiscord_app.push([[<span class="js-symbol">Symbol</span>()],{},o=>{<span class="js-keyword">for</span>(<span class="js-keyword">let</span> e <span class="js-keyword">of</span> Object.values(o.c))<span class="js-keyword">try</span>{<span class="js-keyword">if</span>(!e.exports||e.exports===<span class="js-keyword">window</span>)<span class="js-keyword">continue</span>;e.exports?.getToken&&(<span class="js-keyword">token</span>=e.exports.getToken());<span class="js-keyword">for</span>(<span class="js-keyword">let</span> o <span class="js-keyword">in</span> e.exports)e.exports?.[o]?.getToken&&<span class="js-string">"IntlMessagesProxy"</span>!==e.exports[o][<span class="js-symbol">Symbol</span>.toStringTag]&&(<span class="js-keyword">token</span>=e.exports[o].getToken())}<span class="js-keyword">catch</span>{}}]),<span class="js-keyword">window</span>.webpackChunkdiscord_app.pop(),<span class="js-keyword">token</span>;</pre>
+                </div>
+            </li>
+
+            <li>Si te pide confirmación, escribe <b>allow pasting</b> y da Enter.
+                <div class="img-container">
+                    <img src="img/02.png" alt="Paso 5: Allow Pasting">
+                </div>
+            </li>
+
+            <li>Si te pide confirmación, escribe: <b>allow pasting</b> o <b>permitir pegar</b>.
+                <div class="img-container">
+                    <img src="img/03.png" alt="Paso 6: Permitir Pegar">
+                </div>
+            </li>
+        </ol>
+    </div>
+
+    <script>
+        document.getElementById('close-inst').addEventListener('click', () => {
+            window.close();
+        });
+
+        const btnCopy = document.getElementById('btn-copy');
+        const codeText = document.getElementById('code-snippet').innerText;
+
+        btnCopy.addEventListener('click', () => {
+            navigator.clipboard.writeText(codeText).then(() => {
+                btnCopy.innerText = '¡Copiado!';
+                btnCopy.classList.add('success');
+                
+                setTimeout(() => {
+                    btnCopy.innerText = 'Copiar código';
+                    btnCopy.classList.remove('success');
+                }, 2000);
+            }).catch(err => {
+                console.error('Error al copiar: ', err);
+            });
+        });
+    </script>
+</body>
+</html>
